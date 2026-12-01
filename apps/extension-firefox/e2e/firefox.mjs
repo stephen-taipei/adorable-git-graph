@@ -90,7 +90,8 @@ export async function launchFirefox({ firefox, extDir, geckoId, uuid, display, p
     // 必要：沒有它 BiDi 不允許操作 moz-extension:// 頁面（"System access is required"），也沒有瀏覽器 UI（chrome）範圍可以按工具列按鈕
     // Do not delegate to an already-open user Firefox instance on macOS.
     args: ['--no-remote', '--new-instance', '--remote-allow-system-access'],
-    env: { ...process.env, ...(display ? { DISPLAY: display } : {}) },
+    // Firefox 160+ 改用環境變數開啟 system access（旗標在舊版仍有效，兩者並存）
+    env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1', ...(display ? { DISPLAY: display } : {}) },
     extraPrefsFirefox: {
       'extensions.webextensions.uuids': JSON.stringify({ [geckoId]: uuid }),
       // event page 預設閒置 30 秒就會停止；測試期間拉長，避免背景狀態在步驟之間被重設
